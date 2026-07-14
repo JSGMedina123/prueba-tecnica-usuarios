@@ -19,7 +19,6 @@ export default function UsuarioForm({ usuarioEditar, onGuardar, onCancelar, guar
   const [valores, setValores] = useState(VALORES_INICIALES);
   const [errores, setErrores] = useState({});
 
-  // Si nos pasan un usuario para editar, precargamos el formulario
   useEffect(() => {
     if (usuarioEditar) {
       setValores({ ...VALORES_INICIALES, ...usuarioEditar });

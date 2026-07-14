@@ -1,139 +1,81 @@
-# Prueba Técnica — CRUD de Usuarios
+Prueba Técnica — CRUD de Usuarios
+Sistema de registro y consulta de usuarios: **Laravel** (API) + **React** (frontend).
 
-Sistema de registro y consulta de usuarios compuesto por:
+## Requisitos
 
-- **backend/** — API REST en Laravel 11
-- **frontend/** — SPA en React (Vite)
-- **database/pruebaGF.sql** — script de creación de la base de datos `PruebaGF`
+- PHP 8.2+, Composer
+- Node.js 18+, npm
+- MySQL 8+
 
-## Estructura del repositorio
+## Base de datos
 
+Puedes crear la base de dos formas:
+
+**Opción A — Usando el script SQL **
+
+> ⚠️ Si usas PowerShell (por ejemplo, la terminal del Visual Studio Code), el operador `<` no funciona. Usa este comando en su lugar:
+
+```powershell
+Get-Content database\pruebaGF.sql | mysql -u tu usuario -p
 ```
-.
-├── backend/            Laravel API
-├── frontend/            React (Vite)
-├── database/
-│   └── pruebaGF.sql     Script SQL de la base de datos
-└── README.md
+Esto creara la base `PruebaGF`, la tabla `usuarios` y 2 registros de ejemplo.
+
+**Opción B — Dejar que Laravel la cree con migraciones**
+
+Crea la base vacía manualmente:
+```powershell
+mysql -u tu_usuario -p
 ```
-
-## Requisitos previos
-
-- PHP >= 8.2 y Composer
-- Node.js >= 18 y npm
-- MySQL 8+ (o PostgreSQL 13+)
-- Git
-
-## 1. Base de datos
-
-Crea la base de datos ejecutando el script incluido:
-
-```bash
-mysql -u root -p < database/pruebaGF.sql
+```sql
+CREATE DATABASE PruebaGF;
+EXIT;
 ```
+Y luego usa `php artisan migrate` 
 
-Esto crea la base `PruebaGF`, la tabla `usuarios` y dos registros de ejemplo.
-(Si prefieres que Laravel cree la tabla por ti, basta con crear la base vacía
-`CREATE DATABASE PruebaGF;` y luego correr las migraciones del paso 2 —
-no es necesario ejecutar el script SQL en ese caso).
+## Backend (Laravel)
 
-## 2. Backend (Laravel)
-
-```bash
+```powershell
 cd backend
 composer install
 cp .env.example .env
 php artisan key:generate
 ```
 
-Edita `.env` y confirma los datos de conexión (`DB_DATABASE=PruebaGF`,
-usuario y contraseña de tu MySQL/PostgreSQL local).
+Edita `.env` y configura la base:
+DB_DATABASE=PruebaGF
+DB_USERNAME=tu_usuario
+DB_PASSWORD=tu_password
 
-Si no ejecutaste el script `database/pruebaGF.sql`, corre las migraciones:
-
-```bash
+Si elegiste la Opción B de la base de datos:
+```powershell
 php artisan migrate
 ```
 
 Levanta el servidor:
-
-```bash
+```powershell
 php artisan serve
 ```
 
-La API quedará disponible en `http://localhost:8000/api`.
+API disponible en `http://localhost:8000/api/usuarios`
 
-### Endpoints disponibles
+## Frontend (React)
 
-| Método | Endpoint              | Descripción                  |
-|--------|------------------------|-------------------------------|
-| GET    | /api/usuarios          | Lista usuarios (soporta `?q=` búsqueda y `?per_page=`) |
-| POST   | /api/usuarios          | Crea un usuario               |
-| GET    | /api/usuarios/{id}     | Muestra un usuario             |
-| PUT    | /api/usuarios/{id}     | Actualiza un usuario           |
-| DELETE | /api/usuarios/{id}     | Elimina un usuario             |
-
-Campos esperados en el body (JSON) para POST/PUT:
-
-```json
-{
-  "identificacion": "0912345678",
-  "nombre_usuario": "jperez",
-  "apellidos": "Perez Lopez",
-  "nombres": "Juan Carlos",
-  "fecha_nacimiento": "1990-05-14",
-  "celular": "0991234567",
-  "telefono": "042123456",
-  "correo_personal": "jperez@example.com",
-  "estado_civil": "soltero",
-  "sexo": "masculino",
-  "direccion": "Av. Siempre Viva 123, Guayaquil"
-}
-```
-
-Valores válidos:
-- `estado_civil`: `soltero`, `casado`, `divorciado`, `viudo`, `union_libre`
-- `sexo`: `masculino`, `femenino`, `otro`
-
-## 3. Frontend (React)
-
-```bash
+```powershell
 cd frontend
 npm install
 cp .env.example .env
 npm run dev
 ```
 
-La app queda disponible en `http://localhost:5173`. Por defecto apunta a
-`http://localhost:8000/api`; si tu backend corre en otro puerto, ajusta
-`VITE_API_URL` en el archivo `.env` del frontend.
+App disponible en `http://localhost:5173`
 
-## Funcionalidad implementada
+## Endpoints
 
-- Formulario de registro con todos los campos solicitados.
-- Validaciones en el cliente (obligatoriedad, formato de correo, formato
-  numérico de identificación/celular/teléfono, fecha de nacimiento anterior
-  a hoy) y validaciones equivalentes en el backend (`UsuarioRequest`).
-- Listado de usuarios registrados con búsqueda simple por nombre,
-  identificación, usuario o correo.
-- Edición de un registro existente (el formulario se precarga con los datos).
-- Eliminación de un registro con confirmación.
-- Mensajes de éxito/error tras cada operación.
+| Método | Ruta               | Acción             |
+|--------|--------------------|---------------------|
+| GET    | /api/usuarios       | Listar usuarios     |
+| POST   | /api/usuarios       | Crear usuario       |
+| GET    | /api/usuarios/{id}  | Ver un usuario      |
+| PUT    | /api/usuarios/{id}  | Actualizar usuario  |
+| DELETE | /api/usuarios/{id}  | Eliminar usuario    |
 
-## Notas técnicas
-
-- El backend usa `apiResource` de Laravel para exponer el CRUD completo con
-  un único controlador (`App\Http\Controllers\Api\UsuarioController`).
-- La validación se centraliza en un Form Request (`UsuarioRequest`), reutilizado
-  tanto en creación como en actualización, ignorando las reglas `unique` sobre
-  el propio registro al editar.
-- CORS está configurado en `config/cors.php` para aceptar peticiones desde
-  `http://localhost:5173` (variable `FRONTEND_URL` en `.env`).
-- El frontend está organizado en `api/` (cliente axios), `components/`
-  (formulario y tabla) y `utils/` (validaciones), separando responsabilidades.
-
-## Pendientes / posibles mejoras futuras
-
-- Autenticación y autorización sobre los endpoints.
-- Paginación visual en el frontend (el backend ya pagina las respuestas).
-- Tests automatizados (Feature tests en Laravel, tests de componentes en React).
